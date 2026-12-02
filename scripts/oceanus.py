@@ -125,7 +125,6 @@ def pick_and_run(state):
             remember_project(state, project, load_projects(state))
     except OSError as error:
         print(f"Could not save Oceanus project history: {error}", file=sys.stderr, flush=True)
-    os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
     # Keep the picker alive so Kitty can show errors if the TUI exits early
     subprocess.run([sys.executable, "-P", "-m", "agent_core.tui"], check=True)
 
