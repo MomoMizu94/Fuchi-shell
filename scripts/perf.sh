@@ -69,8 +69,10 @@ gtemp=${gtemp// /}
 vramU=${vramU// /}
 vramT=${vramT// /}
 number='^(0|[1-9][0-9]*)$'
+# Newer NVIDIA drivers report temperature with decimals, such as 52.53
+decimal='^(0|[1-9][0-9]*)(\.[0-9]+)?$'
 [[ $gutil =~ $number ]] || gutil=0
-[[ $gtemp =~ $number ]] || gtemp=0
+[[ $gtemp =~ $decimal ]] || gtemp=0
 if ! [[ $vramU =~ $number && $vramT =~ $number && $vramT != 0 ]]; then
     vramU=-1
     vramT=0

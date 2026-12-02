@@ -44,6 +44,9 @@ printf '%s\n' '[N/A], 49, 25, 1024, NVIDIA GeForce Test "A"' '90, 60, 1000, 2048
         self.assertEqual([sample[k] for k in ("gpu", "gtemp", "vramU", "vramT", "gname")],
                          [0, 49, 25, 1024, 'Test "A"'])
         self.assertGreater(sample["ramT"], 0)
+        self.stub("nvidia-smi", "echo '2, 52.53, 6098, 32607, NVIDIA GeForce RTX 5090'")
+        sample = json.loads(self.run_script("perf.sh"))
+        self.assertEqual(sample["gtemp"], 52.53)
         self.stub("nvidia-smi", "exit 1")
         sample = json.loads(self.run_script("perf.sh"))
         self.assertEqual((sample["gtemp"], sample["vramU"], sample["vramT"]), (0, -1, 0))
