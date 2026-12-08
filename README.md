@@ -30,7 +30,9 @@ pywal.
   the dashboard history to read the full notification. Click again to collapse it.
   Popups honor the sender's timeout. A zero timeout keeps the popup open until
   dismissed. With the default timeout, critical notifications stay open and
-  other notifications use the duration in Settings.
+  other notifications use the duration in Settings. A notification's actions
+  show as buttons under its text. An action named "default" has no button:
+  clicking the card runs it, and otherwise a click dismisses the card.
   In the mixer, select a category beside the master slider to see its devices
   or streams. Playback and recording streams show their app icons when available.
 - A CBZ/CBR library and reader with optional background downloads.

@@ -43,6 +43,56 @@ class PopupLayoutTest(unittest.TestCase):
     } }
 ''', 'import Quickshell.Services.Notifications')
 
+    def test_notification_actions_become_buttons_and_the_card_runs_the_default(self):
+        (self.directory / "Popup.qml").write_text(self.floating_panel("NotificationPopup"))
+        self.run_qml('''
+    property var invoked: []
+    function action(identifier, text) {
+        return {identifier, text, invoke: () => { invoked = invoked.concat(identifier) }}
+    }
+    function notification(summary, actions) {
+        return {summary, body: "", appName: "Test", appIcon: "", image: "", expireTimeout: 0,
+                urgency: NotificationUrgency.Critical, actions,
+                expire: () => {}, dismiss: () => { invoked = invoked.concat("dismissed " + summary) }}
+    }
+    Popup { id: popup; notifModel: [
+        notification("Ask", [action("write", "Write now"), action("skip", "Skip")]),
+        notification("Ready", [action("default", "Open")]),
+        notification("Plain", [])
+    ] }
+    TestCase { id: input; when: false; parent: popup.contentItem }
+    function label(item, text) {
+        if (item.text === text) return item
+        for (const child of item.children) {
+            const found = label(child, text)
+            if (found) return found
+        }
+        return null
+    }
+    function clickArea(item) {
+        for (const child of item.children) {
+            if (child.toString().startsWith("QQuickMouseArea")) return child
+        }
+        return null
+    }
+    Timer { interval: 200; running: true; onTriggered: {
+        const write = label(popup.contentItem, "Write now")
+        check(write !== null && label(popup.contentItem, "Skip") !== null, "each action gets a button")
+        check(label(popup.contentItem, "Open") === null, "the default action has no button")
+        const ask = label(popup.contentItem, "Ask").parent.parent.parent
+        const plain = label(popup.contentItem, "Plain").parent.parent.parent
+        check(ask.height === plain.height + 48, "buttons add one row to the card")
+        // A real click, so the card's own click area can't cover the button
+        input.mouseClick(write)
+        const ready = label(popup.contentItem, "Ready").parent.parent.parent
+        clickArea(ready).clicked(null)
+        clickArea(plain).clicked(null)
+        check(invoked.join(",") === "write,default,dismissed Plain",
+              "a button runs its action, and a card click runs the default or dismisses")
+        console.log("TEST_PASSED"); Qt.quit()
+    } }
+''', 'import Quickshell.Services.Notifications\nimport QtTest')
+
     def test_notification_text_icon_and_artwork_sizes(self):
         (self.directory / "Popup.qml").write_text(self.floating_panel("NotificationPopup"))
         self.run_qml('''

@@ -164,7 +164,7 @@ Scope {
     // and appends each one to the history
     NotificationServer {
         id: server
-        actionsSupported: false
+        actionsSupported: true
         bodySupported: true
         imageSupported: true
 

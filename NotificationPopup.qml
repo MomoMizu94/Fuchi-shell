@@ -51,6 +51,20 @@ PanelWindow {
                     ? modelData.image.toString()
                     : ((modelData.appName || "").toLowerCase() === "spotify"
                         ? popup.spotifyArtUrl : "")
+                // The sender's actions, such as "Write now" and "Skip". Each one gets a button.
+                // The action named "default" has no button. Clicking the card runs it instead.
+                readonly property var buttonActions: actionsWhere(false)
+                readonly property var defaultAction: actionsWhere(true)[0] || null
+
+                function actionsWhere(isDefault) {
+                    const found = []
+                    const actions = modelData.actions || []
+                    for (let i = 0; i < actions.length; i++) {
+                        if ((actions[i].identifier === "default") === isDefault)
+                            found.push(actions[i])
+                    }
+                    return found
+                }
 
                 Timer {
                     readonly property int requestedTimeout: card.modelData.expireTimeout ?? -1
@@ -60,7 +74,8 @@ PanelWindow {
                 }
 
                 Layout.fillWidth: true
-                Layout.preferredHeight: media.visible ? 160 : 104
+                // Buttons add one row under the text
+                Layout.preferredHeight: (media.visible ? 160 : 104) + (actionRow.visible ? 48 : 0)
                 topLeftRadius: 0
                 bottomLeftRadius: card.index === repeater.count - 1 ? Config.radius.hero : 0
                 topRightRadius: 0
@@ -170,12 +185,35 @@ PanelWindow {
                             maximumLineCount: 2
                             elide: Text.ElideRight
                         }
+
+                        RowLayout {
+                            id: actionRow
+                            visible: card.buttonActions.length > 0
+                            spacing: Config.gap.sm
+
+                            Repeater {
+                                model: card.buttonActions
+                                delegate: SettingsButton {
+                                    required property var modelData
+                                    text: modelData.text
+                                    // The sender hears which button was pressed, and the popup closes
+                                    onClicked: modelData.invoke()
+                                }
+                            }
+                        }
                     }
                 }
 
+                // Below the buttons, so a click on a button doesn't also reach the card
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: card.modelData.dismiss()
+                    z: -1
+                    onClicked: {
+                        if (card.defaultAction)
+                            card.defaultAction.invoke()
+                        else
+                            card.modelData.dismiss()
+                    }
                 }
             }
         }
